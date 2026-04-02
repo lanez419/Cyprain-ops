@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RYUDEN | Elite Anime Hub</title>
+    <style>
+        :root {
+            --primary: #e63946; --accent: #4895ef; --bg: #0b0d11;
+            --surface: #161a22; --text: #f1f1f1;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body, html { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100%; }
+
+        /* --- GATEKEEPER --- */
+        #identity-gate { position: fixed; inset: 0; background: var(--bg); z-index: 20000; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .box-ui { background: var(--surface); padding: 40px; border-radius: 25px; border: 1px solid var(--primary); width: 90%; max-width: 400px; box-shadow: 0 0 40px rgba(230, 57, 70, 0.2); }
+
+        /* --- NAVIGATION --- */
+        nav { display: flex; justify-content: space-around; align-items: center; background: rgba(0,0,0,0.9); backdrop-filter: blur(20px); height: 70px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        .nav-item { color: #888; font-weight: 600; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* --- PAGES --- */
+        .page { display: none; height: calc(100vh - 70px); overflow-y: auto; padding: 20px 5%; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- ANIME GRID --- */
+        .section-h { border-left: 4px solid var(--primary); padding-left: 15px; margin: 30px 0 15px; text-transform: uppercase; letter-spacing: 2px; font-size: 14px; color: var(--primary); }
+        .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+        .anime-card { background: var(--surface); border-radius: 15px; overflow: hidden; border: 1px solid var(--border); transition: 0.3s; }
+        .anime-card img { width: 100%; height: 230px; object-fit: cover; }
+        .anime-info { padding: 12px; }
+        .anime-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: var(--text); }
+        .anime-meta { font-size: 10px; color: #888; }
+
+        /* --- CHAT --- */
+        .chat-container { max-width: 600px; margin: 0 auto; background: #0d0f14; border: 1px solid #222; border-radius: 20px; height: 65vh; display: flex; flex-direction: column; }
+        #chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 15px; border-radius: 15px; max-width: 80%; font-size: 13px; line-height: 1.4; }
+        .msg.me { align-self: flex-end; background: var(--primary); border-bottom-right-radius: 2px; }
+        .msg.them { align-self: flex-start; background: #222; border-bottom-left-radius: 2px; }
+        .chat-input-bar { display: flex; gap: 10px; padding: 15px; background: #161a22; }
+        input { background: #000; border: 1px solid #333; color: white; padding: 12px; border-radius: 10px; width: 100%; }
+        .btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        /* --- TRIVIA BOX --- */
+        .trivia-card { background: var(--surface); padding: 30px; border-radius: 20px; text-align: center; border: 1px solid var(--accent); }
+
+        footer { text-align: center; padding: 20px; font-size: 10px; color: #444; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <div id="identity-gate">
+        <div class="box-ui">
+            <h1 style="color:var(--primary); letter-spacing:5px;">RYUDEN</h1>
+            <p style="opacity:0.6; font-size: 11px; margin-bottom: 25px;">INITIALIZING SECURE SESSION</p>
+            <input type="text" id="user-setup" placeholder="Choose Username..." style="text-align:center; margin-bottom:15px;">
+            <button class="btn" style="width:100%; padding:15px;" onclick="saveIdentity()">ENTER HUB</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" onclick="showPage('home')">Home</div>
+        <div class="nav-item" onclick="showPage('anime')">Database</div>
+        <div class="nav-item" onclick="showPage('chat')">Squad</div>
+        <div class="nav-item" onclick="showPage('trivia')">Trivia</div>
+        <div class="nav-item" onclick="openAdmin()" style="color:var(--primary)">Admin</div>
+        <div class="nav-item" onclick="logout()" style="color:#666">Logout</div>
+    </nav>
+
+    <div id="home-page" class="page active">
+        <h2 style="color:var(--accent)">Welcome back, <span id="u-display">User</span></h2>
+        <div style="background:linear-gradient(rgba(0,0,0,0.7), var(--bg)), url('https://wallpaperaccess.com/full/1154562.jpg'); height: 200px; border-radius: 20px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;">
+            <h1 style="letter-spacing:10px; text-shadow: 0 0 20px var(--primary);">LANEZ CORE</h1>
+        </div>
+        <p style="font-size:12px; opacity:0.6; margin-top:20px;">SYSTEM STATUS: ONLINE // ENCRYPTION: AES-256</p>
+    </div>
+
+    <div id="anime-page" class="page">
+        <input type="text" placeholder="Search titles..." style="margin-bottom:20px;" onkeyup="searchAnime(this.value)">
+        
+        <div class="section-h">Trending Now</div>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://m.media-amazon.com/images/M/MV5BODViZGU5YmUtYzhjMy00M2RiLWIwNGUtZDU2ZDRlMGYxODVjXkEyXkFqcGdeQXVyNjAwNDUxODI@._V1_FMjpg_UX1000_.jpg">
+                <div class="anime-info">
+                    <div class="anime-title">Solo Leveling</div>
+                    <div class="anime-meta">Action | ⭐ 8.5</div>
+                </div>
+            </div>
+            <div class="anime-card">
+                <img src="https://m.media-amazon.com/images/M/MV5BN2U3N2JkYTQtZGI5Zi00MWM0LWIwN2MtZGFhY2Y3NGE3Y2RkXkEyXkFqcGdeQXVyNjAwNDUxODI@._V1_FMjpg_UX1000_.jpg">
+                <div class="anime-info">
+                    <div class="anime-title">Jujutsu Kaisen</div>
+                    <div class="anime-meta">Supernatural | ⭐ 8.7</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-h">New Releases</div>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://m.media-amazon.com/images/M/MV5BMjhiYmU0MGQtZGVmOS00YWE2LTk0MjItOGYxNWRiNmY0YTcyXkEyXkFqcGdeQXVyMTY1NjAzNzA4._V1_FMjpg_UX1000_.jpg">
+                <div class="anime-info">
+                    <div class="anime-title">Kaiju No. 8</div>
+                    <div class="anime-meta">Sci-Fi | New Airing</div>
+                </div>
+            </div>
+            <div class="anime-card">
+                <img src="https://m.media-amazon.com/images/M/MV5BMmU0YmI1N2YtYzkxNi00NmExLWE2YTctZDEyNTY5YzZkZDIyXkEyXkFqcGdeQXVyMTY1NjAzNzA4._V1_FMjpg_UX1000_.jpg">
+                <div class="anime-info">
+                    <div class="anime-title">Wind Breaker</div>
+                    <div class="anime-meta">Action | School</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-page" class="page">
+        <div class="chat-container">
+            <div id="chat-messages"></div>
+            <div class="chat-input-bar">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button class="btn" onclick="sendMsg()">SEND</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="trivia-page" class="page">
+        <div class="trivia-card">
+            <h3 style="color:var(--accent)">Anime Trivia Challenge</h3>
+            <p id="trivia-q">Loading question...</p>
+            <div id="trivia-options" style="display:grid; gap:10px; margin-top:20px;"></div>
+            <button class="btn" style="margin-top:20px; background:#333;" onclick="nextTrivia()">Skip Question</button>
+        </div>
+    </div>
+
+    <footer>© 2026 LANEZ • ALL RIGHTS RESERVED</footer>
+
+    <script>
+        // --- IDENTITY & LOGOUT ---
+        function saveIdentity() {
+            const n = document.getElementById('user-setup').value.trim();
+            if(n) { localStorage.setItem('ryuden_user', n); location.reload(); }
+        }
+        function logout() { localStorage.removeItem('ryuden_user'); location.reload(); }
+        if(localStorage.getItem('ryuden_user')) {
+            document.getElementById('identity-gate').style.display = 'none';
+            document.getElementById('u-display').innerText = localStorage.getItem('ryuden_user');
+        }
+
+        // --- NAVIGATION ---
+        function showPage(p) {
+            document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nv => nv.classList.remove('active'));
+            document.getElementById(p + '-page').classList.add('active');
+            event.currentTarget.classList.add('active');
+            if(p === 'trivia') nextTrivia();
+        }
+
+        // --- CHAT LOGIC ---
+        function sendMsg() {
+            const input = document.getElementById('chat-input');
+            if(!input.value.trim()) return;
+            const msg = document.createElement('div');
+            msg.className = 'msg me';
+            msg.innerHTML = `<b>${localStorage.getItem('ryuden_user')}</b>${input.value}`;
+            document.getElementById('chat-messages').appendChild(msg);
+            input.value = '';
+            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+        }
+
+        // --- TRIVIA LOGIC ---
+        const triviaData = [
+            {q: "Who is the protagonist of 'Solo Leveling'?", a: ["Sung Jinwoo", "Goku", "Naruto"], c: 0},
+            {q: "Which anime features a 'Death Note'?", a: ["Bleach", "Death Note", "One Piece"], c: 1}
+        ];
+        function nextTrivia() {
+            const t = triviaData[Math.floor(Math.random()*triviaData.length)];
+            document.getElementById('trivia-q').innerText = t.q;
+            const opt = document.getElementById('trivia-options');
+            opt.innerHTML = '';
+            t.a.forEach((ans, i) => {
+                opt.innerHTML += `<button class="btn" style="background:#222" onclick="checkTrivia(${i==t.c})">${ans}</button>`;
+            });
+        }
+        function checkTrivia(isCorrect) {
+            alert(isCorrect ? "CORRECT! +10 Aura" : "WRONG! Try again.");
+            nextTrivia();
+        }
+
+        // --- SEARCH ---
+        function searchAnime(query) {
+            const cards = document.querySelectorAll('.anime-card');
+            cards.forEach(c => {
+                const title = c.querySelector('.anime-title').innerText.toLowerCase();
+                c.style.display = title.includes(query.toLowerCase()) ? 'block' : 'none';
+            });
+        }
+
+        // --- ADMIN ---
+        function openAdmin() {
+            const p = prompt("ADMIN ACCESS KEY:");
+            if(p === "lanez2026") alert("Admin Panel logic enabled. Use Global Wipe if needed.");
+        }
+    </script>
+</body>
+</html>
